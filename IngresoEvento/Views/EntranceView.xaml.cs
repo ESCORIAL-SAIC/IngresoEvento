@@ -1,0 +1,85 @@
+using IngresoEvento.Models;
+
+namespace IngresoEvento.Views;
+
+public partial class EntranceView
+{
+    public EntranceView()
+    {
+        InitializeComponent();
+        Appearing += OnAppearing;
+    }
+
+    private async void OnAppearing(object? sender, EventArgs e)
+    {
+        if (Settings.EventoId is null) return;
+        var eventos = await Evento.ObtenerEventos();
+        var evento = eventos.Where(evento => evento.Id == Settings.EventoId).FirstOrDefault();
+        var title = evento.Descripcion;
+        Title = title;    
+    }
+    private async void SubmitButton_Clicked(object sender, EventArgs e)
+    {
+        if (Settings.EventoId is null)
+        {
+            await DisplayAlert("Error", "Se debe seelccionar un evento", "OK");
+            return;
+        }
+        await HandleDni();
+    }
+    private async Task HandleDni()
+    {
+        var dni = DniTextField.Text;
+        DniTextField.Text = string.Empty;
+        try
+        {
+            if (dni.Contains('@'))
+            {
+                dni = dni.Split('@')[5];
+            }
+            else
+            {
+                await CargarAsistente(dni);
+            }
+        }
+        catch (ArgumentNullException argumentNullException)
+        {
+            await DisplayAlert("Error en argumentos.", argumentNullException.Message, "OK");
+        }
+        catch (InvalidOperationException invalidOperationException)
+        {
+            await DisplayAlert("Error en operación.", invalidOperationException.Message, "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", "Excepción no controlada.\n" + ex.Message, "OK");
+        }
+    }
+    private async Task CargarAsistente(string dni)
+    {
+        if (string.IsNullOrEmpty(dni))
+            throw new ArgumentNullException(nameof(dni), "El campo DNI no puede estar vacío");
+        var eventoId = Settings.EventoId;
+        if (eventoId is null)
+        {
+            await DisplayAlert("Error", "Se debe seleccionar un evento", "OK");
+            return;
+        }
+        var asistente = await Asistente.ObtenerAsistente((int)eventoId!, dni);
+        if (asistente?.Codigo != null)
+            throw new InvalidOperationException("DNI registrado previamente.");
+        var empleado = await Empleado.ObtenerEmpleado(dni);
+        if (empleado?.Codigo == null)
+            throw new InvalidOperationException("No se encontró el DNI ingresado en sistema.");
+        HourLabel.Text = $"Ultimo registro ({DateTime.Now:HH:mm:ss}): ";
+        NameLabel.Text = $"Nombre: {empleado.Nombre}";
+        CodeLabel.Text = $"Legajo: {empleado.Codigo}";
+        DniLabel.Text = $"DNI: {empleado.NumeroDocumento}";
+        asistente!.Codigo = empleado.NumeroDocumento;
+        asistente.Nombre = empleado.Nombre;
+        asistente.EventoId = eventoId;
+        asistente.HoraIngreso = DateTime.Now;
+        // TODO: descomentar esta línea antes de mandar a productivo
+        await Asistente.InsertarAsistente(asistente);
+    }
+}

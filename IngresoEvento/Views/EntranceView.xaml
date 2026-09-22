@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="IngresoEvento.Views.EntranceView"
+             xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+             xmlns:m="clr-namespace:UraniumUI.Icons.MaterialIcons;assembly=UraniumUI.Icons.MaterialIcons"
+             Title="Ingreso">
+    <ContentPage.Content>
+        <ScrollView>
+            <StackLayout
+                Spacing="25"
+                Padding="30, 0"
+                VerticalOptions="StartAndExpand">
+                <Grid
+                    Margin="0, 20, 0, 30"
+                    ColumnSpacing="10"
+                    RowSpacing="20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="5*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <material:TextField
+                        x:Name="DniTextField"
+                        AccentColor="{StaticResource Primary}"
+                        Keyboard="Numeric"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Title="DNI"
+                        Icon="{FontImageSource FontFamily=MaterialRegular, Glyph={x:Static m:MaterialRegular.Credit_card}}"/>
+                    <Button
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        x:Name="SubmitButton"
+                        Width="30"
+                        Height="30"
+                        CornerRadius="30"
+                        Clicked="SubmitButton_Clicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialRegular" Glyph="{x:Static m:MaterialRegular.Check}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Label
+                        Grid.Row="2"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        x:Name="HourLabel" />
+                    <Label
+                        Grid.Row="3"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        x:Name="NameLabel" />
+                    <Label
+                        Grid.Row="4"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        x:Name="DniLabel" />
+                    <Label
+                        Grid.Row="5"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        x:Name="CodeLabel" />
+                    
+                </Grid>
+            </StackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>

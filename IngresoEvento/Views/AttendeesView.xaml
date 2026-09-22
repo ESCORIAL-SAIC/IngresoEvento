@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="IngresoEvento.Views.AttendeesView"
+             Title="Registros">
+    <ContentPage.Content>
+        <ScrollView>
+            <StackLayout
+                Spacing="25"
+                Padding="30, 0"
+                VerticalOptions="StartAndExpand">
+                <Grid
+                    Margin="0, 10, 0, 0"
+                    RowSpacing="30">
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <SearchBar
+                        x:Name="SearchBar"
+                        Placeholder="Búsqueda de persona..."
+                        TextChanged="SearchBar_OnTextChanged"
+                        Grid.Row="0"/>
+                    <Label
+                        Grid.Row="1"
+                        FontAttributes="Italic"
+                        x:Name="CantidadLabel"/>
+                    <ListView
+                        x:Name="ItemsListView"
+                        SelectionMode="None"
+                        Grid.Row="2"
+                        VerticalOptions="FillAndExpand"
+                        VerticalScrollBarVisibility="Never"
+                        SeparatorColor="{StaticResource Primary}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <ViewCell>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100"/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <Label
+                                            VerticalOptions="Center"
+                                            Text="{Binding id}"
+                                            FontSize="Title"
+                                            Grid.RowSpan="2"
+                                            Grid.Row="0"
+                                            Grid.Column="0" />
+                                        <Label
+                                            VerticalOptions="Center"
+                                            Text="{Binding nombre}"
+                                            FontSize="Default"
+                                            Grid.Row="0"
+                                            Grid.Column="1" />
+                                        <Label
+                                            VerticalOptions="Center"
+                                            Text="{Binding codigo}"
+                                            FontSize="Default"
+                                            Grid.Row="1"
+                                            Grid.Column="1" />
+                                    </Grid>
+                                </ViewCell>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </StackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>
