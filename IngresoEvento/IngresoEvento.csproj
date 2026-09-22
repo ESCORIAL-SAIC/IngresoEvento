@@ -62,4 +62,18 @@
   <ItemGroup>
     <Folder Include="ViewModels\" />
   </ItemGroup>
+
+  <Import Project="api.local.props" Condition="Exists('api.local.props')" />
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(ApiUrl)' != ''">
+      <_Parameter1>ApiUrl</_Parameter1>
+      <_Parameter2>$(ApiUrl)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(ApiPort)' != ''">
+      <_Parameter1>ApiPort</_Parameter1>
+      <_Parameter2>$(ApiPort)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
 </Project>

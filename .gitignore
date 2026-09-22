@@ -509,3 +509,7 @@ local.properties
 *.rdp
 *.publishsettings
 *.pubxml.user
+api.local.props
+**/api.local.props
+!api.local.props.example
+!**/api.local.props.example
