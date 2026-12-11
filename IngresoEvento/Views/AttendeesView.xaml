@@ -48,20 +48,20 @@
                                         </Grid.ColumnDefinitions>
                                         <Label
                                             VerticalOptions="Center"
-                                            Text="{Binding id}"
+                                            Text="{Binding Id}"
                                             FontSize="Title"
                                             Grid.RowSpan="2"
                                             Grid.Row="0"
                                             Grid.Column="0" />
                                         <Label
                                             VerticalOptions="Center"
-                                            Text="{Binding nombre}"
+                                            Text="{Binding Nombre}"
                                             FontSize="Default"
                                             Grid.Row="0"
                                             Grid.Column="1" />
                                         <Label
                                             VerticalOptions="Center"
-                                            Text="{Binding codigo}"
+                                            Text="{Binding Codigo}"
                                             FontSize="Default"
                                             Grid.Row="1"
                                             Grid.Column="1" />

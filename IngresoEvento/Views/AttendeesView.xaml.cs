@@ -9,12 +9,6 @@ public partial class AttendeesView
     public AttendeesView()
     {
         InitializeComponent();
-        Appearing += OnAppearing;
-    }
-
-    private void OnAppearing(object? sender, EventArgs e)
-    {
-        CargarAsistentes();
     }
 
     private async void CargarAsistentes()
@@ -25,7 +19,15 @@ public partial class AttendeesView
             await DisplayAlert("Error", "No se ha encontrado el evento", "OK");
             return;
         }
-        Asistentes = await Asistente.ObtenerAsistentes((int)eventoId, Settings.SharedClient);
+        try
+        {
+            Asistentes = await Asistente.ObtenerAsistentes((int)eventoId, Settings.SharedClient);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", $"No se pudieron cargar los asistentes: {ex.Message}", "OK");
+            return;
+        }
         CantidadLabel.Text = $"Cantidad de asistentes registrados: {Asistentes?.Count ?? 0}";
         ItemsListView.ItemsSource = Asistentes;
     }
