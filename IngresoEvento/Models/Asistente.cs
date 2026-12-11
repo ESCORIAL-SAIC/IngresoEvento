@@ -1,5 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using Newtonsoft.Json.Linq;
 using System.Net.Http.Json;
 
 namespace IngresoEvento.Models
@@ -36,10 +35,7 @@ namespace IngresoEvento.Models
 
             var response = await Settings.SharedClient.PostAsJsonAsync("api/asistente", datos);
             if (!response.IsSuccessStatusCode) throw new Exception("Error serializando datos.");
-            var contenidoRespuesta = await response.Content.ReadAsStringAsync();
-            var jsonObj = JObject.Parse(contenidoRespuesta);
-            var muestreo = jsonObj["Data"]?.ToObject<Asistente>();
-            return muestreo;
+            return await response.Content.ReadFromJsonAsync<Asistente>();
         }
     }
 }
