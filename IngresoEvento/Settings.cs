@@ -26,8 +26,15 @@ public abstract class Settings
         }
     }
 
+    // Los endpoints ya llevan "api/": un "/api" final duplicaba el prefijo (404).
+    private static string Normalizar(string url)
+    {
+        url = url.Trim().TrimEnd('/');
+        return url.EndsWith("/api", StringComparison.OrdinalIgnoreCase) ? url[..^4] : url;
+    }
+
     private static HttpClient Crear(string url) =>
-        new() { BaseAddress = new Uri(url.TrimEnd('/') + "/"), Timeout = TimeSpan.FromSeconds(15) };
+        new() { BaseAddress = new Uri(Normalizar(url) + "/"), Timeout = TimeSpan.FromSeconds(15) };
 
     // null = OK, si no el mensaje de error.
     public static async Task<string?> Probar(string url)
@@ -47,7 +54,7 @@ public abstract class Settings
 
     public static void Guardar(string url)
     {
-        url = url.Trim().TrimEnd('/');
+        url = Normalizar(url);
         Preferences.Default.Set(UrlKey, url);
         Url = url;
         SharedClient = Crear(url);
