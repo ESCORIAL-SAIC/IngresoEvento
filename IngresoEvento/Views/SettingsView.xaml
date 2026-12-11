@@ -14,7 +14,7 @@
             <material:PickerField
                 x:Name="EventosPicker"
                 Title="Evento"
-                ItemDisplayBinding="{Binding descripcion}"
+                ItemDisplayBinding="{Binding Descripcion}"
                 ItemsSource="{Binding Eventos}" 
                 SelectedValueChanged="EventosPicker_OnSelectedValueChanged"
                 Icon="{FontImageSource FontFamily=MaterialRegular, Glyph={x:Static m:MaterialRegular.Door_front}}"/>

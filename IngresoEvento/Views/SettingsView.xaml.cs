@@ -14,8 +14,15 @@ public partial class SettingsView : ContentPage
     private async void OnAppearing(object? sender, EventArgs e)
     {
         ServidorLabel.Text = $"Servidor: {Settings.Url}";
-        Eventos = await Evento.ObtenerEventos();
-        EventosPicker.ItemsSource = Eventos;
+        try
+        {
+            Eventos = await Evento.ObtenerEventos();
+            EventosPicker.ItemsSource = Eventos;
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", $"No se pudieron cargar los eventos: {ex.Message}", "OK");
+        }
     }
 
     private async void CambiarServidor_Clicked(object? sender, EventArgs e)
