@@ -27,8 +27,11 @@ namespace IngresoEvento.Models
         }
         public static async Task<ObservableCollection<Asistente?>?> ObtenerAsistentes(int eventoId, HttpClient httpClient)
         {
-            var response = await httpClient.GetFromJsonAsync<ObservableCollection<Asistente?>>($"api/evento/{eventoId}/asistentes");
-            return response;
+            using var r = await httpClient.GetAsync($"api/evento/{eventoId}/asistentes");
+            // 404 = evento sin asistentes todavía
+            if (r.StatusCode == System.Net.HttpStatusCode.NotFound) return [];
+            r.EnsureSuccessStatusCode();
+            return await r.Content.ReadFromJsonAsync<ObservableCollection<Asistente?>>();
         }
         public static async Task<Asistente?> InsertarAsistente(Asistente? datos)
         {

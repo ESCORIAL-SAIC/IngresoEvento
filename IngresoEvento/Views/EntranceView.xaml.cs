@@ -13,10 +13,12 @@ public partial class EntranceView
     private async void OnAppearing(object? sender, EventArgs e)
     {
         if (Settings.EventoId is null) return;
-        var eventos = await Evento.ObtenerEventos();
-        var evento = eventos.Where(evento => evento.Id == Settings.EventoId).FirstOrDefault();
-        var title = evento.Descripcion;
-        Title = title;    
+        try
+        {
+            var eventos = await Evento.ObtenerEventos();
+            Title = eventos?.FirstOrDefault(ev => ev?.Id == Settings.EventoId)?.Descripcion ?? Title;
+        }
+        catch (Exception) { /* el titulo es decorativo: no cerrar la app */ }
     }
     private async void SubmitButton_Clicked(object sender, EventArgs e)
     {
