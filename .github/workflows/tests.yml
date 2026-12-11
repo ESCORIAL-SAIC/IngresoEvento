@@ -1,0 +1,27 @@
+name: Tests
+
+# Corre los tests en cada PR. El job "test" es check obligatorio en los rulesets de
+# dev y main, junto con "Compilar" (build-pr.yml): si un test falla, no se mergea.
+# La app no tiene tests todavía: por ahora solo prueba los scripts de versión.
+
+on:
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Tests de los scripts de versión
+        run: bash .github/scripts/test-version.sh
