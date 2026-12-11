@@ -61,10 +61,16 @@
                                             Grid.Column="1" />
                                         <Label
                                             VerticalOptions="Center"
-                                            Text="{Binding Codigo}"
                                             FontSize="Default"
                                             Grid.Row="1"
-                                            Grid.Column="1" />
+                                            Grid.Column="1">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="{Binding Codigo}" />
+                                                    <Span Text="{Binding HoraIngreso, StringFormat='  -  {0:HH:mm:ss}'}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
                                     </Grid>
                                 </ViewCell>
                             </DataTemplate>

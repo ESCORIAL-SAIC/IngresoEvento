@@ -82,7 +82,8 @@ public partial class EntranceView
             Codigo = empleado.NumeroDocumento,
             Nombre = empleado.Nombre,
             EventoId = eventoId,
-            HoraIngreso = DateTime.Now,
+            // Sin offset: la columna es "timestamp without time zone" y se guarda la hora local tal cual.
+            HoraIngreso = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified),
         };
         // TODO: descomentar esta línea antes de mandar a productivo
         await Asistente.InsertarAsistente(asistente);
