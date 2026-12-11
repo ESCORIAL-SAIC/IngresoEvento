@@ -71,11 +71,11 @@ public partial class EntranceView
         if (asistente?.Codigo != null)
             throw new InvalidOperationException("DNI registrado previamente.");
         var empleado = await Empleado.ObtenerEmpleado(dni);
-        if (empleado?.Codigo == null)
+        if (empleado?.NumeroDocumento is null)
             throw new InvalidOperationException("No se encontró el DNI ingresado en sistema.");
         HourLabel.Text = $"Ultimo registro ({DateTime.Now:HH:mm:ss}): ";
         NameLabel.Text = $"Nombre: {empleado.Nombre}";
-        CodeLabel.Text = $"Legajo: {empleado.Codigo}";
+        CodeLabel.Text = string.IsNullOrEmpty(empleado.Codigo) ? "" : $"Legajo: {empleado.Codigo}";
         DniLabel.Text = $"DNI: {empleado.NumeroDocumento}";
         asistente = new Asistente
         {
