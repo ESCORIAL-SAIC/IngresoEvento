@@ -12,8 +12,11 @@ namespace IngresoEvento.Models
         {
             try
             {
-                var response = await Settings.SharedClient.GetFromJsonAsync<Empleado>($"api/empleado/{dni}");
-                return response;
+                using var r = await Settings.SharedClient.GetAsync($"api/empleado/{dni}");
+                // 404 = DNI inexistente
+                if (r.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+                r.EnsureSuccessStatusCode();
+                return await r.Content.ReadFromJsonAsync<Empleado>();
             }
             catch (Exception ex)
             {

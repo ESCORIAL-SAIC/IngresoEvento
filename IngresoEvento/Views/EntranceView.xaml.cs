@@ -77,10 +77,13 @@ public partial class EntranceView
         NameLabel.Text = $"Nombre: {empleado.Nombre}";
         CodeLabel.Text = $"Legajo: {empleado.Codigo}";
         DniLabel.Text = $"DNI: {empleado.NumeroDocumento}";
-        asistente!.Codigo = empleado.NumeroDocumento;
-        asistente.Nombre = empleado.Nombre;
-        asistente.EventoId = eventoId;
-        asistente.HoraIngreso = DateTime.Now;
+        asistente = new Asistente
+        {
+            Codigo = empleado.NumeroDocumento,
+            Nombre = empleado.Nombre,
+            EventoId = eventoId,
+            HoraIngreso = DateTime.Now,
+        };
         // TODO: descomentar esta línea antes de mandar a productivo
         await Asistente.InsertarAsistente(asistente);
     }
