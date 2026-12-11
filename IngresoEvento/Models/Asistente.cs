@@ -1,5 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using Newtonsoft.Json.Linq;
 using System.Net.Http.Json;
 
 namespace IngresoEvento.Models
@@ -15,10 +14,11 @@ namespace IngresoEvento.Models
         {
             try
             {
-                var response =
-                    await Settings.SharedClient.GetFromJsonAsync<Asistente>(
-                        $"api/evento/{eventoId}/asistente/{dni}");
-                return response;
+                using var r = await Settings.SharedClient.GetAsync($"api/evento/{eventoId}/asistente/{dni}");
+                // 404 = todavía no registrado
+                if (r.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+                r.EnsureSuccessStatusCode();
+                return await r.Content.ReadFromJsonAsync<Asistente>();
             }
             catch (Exception ex)
             {
@@ -28,18 +28,18 @@ namespace IngresoEvento.Models
         }
         public static async Task<ObservableCollection<Asistente?>?> ObtenerAsistentes(int eventoId, HttpClient httpClient)
         {
-            var response = await httpClient.GetFromJsonAsync<ObservableCollection<Asistente?>>($"api/evento/{eventoId}/asistentes");
-            return response;
+            using var r = await httpClient.GetAsync($"api/evento/{eventoId}/asistentes");
+            // 404 = evento sin asistentes todavía
+            if (r.StatusCode == System.Net.HttpStatusCode.NotFound) return [];
+            r.EnsureSuccessStatusCode();
+            return await r.Content.ReadFromJsonAsync<ObservableCollection<Asistente?>>();
         }
         public static async Task<Asistente?> InsertarAsistente(Asistente? datos)
         {
 
             var response = await Settings.SharedClient.PostAsJsonAsync("api/asistente", datos);
             if (!response.IsSuccessStatusCode) throw new Exception("Error serializando datos.");
-            var contenidoRespuesta = await response.Content.ReadAsStringAsync();
-            var jsonObj = JObject.Parse(contenidoRespuesta);
-            var muestreo = jsonObj["Data"]?.ToObject<Asistente>();
-            return muestreo;
+            return await response.Content.ReadFromJsonAsync<Asistente>();
         }
     }
 }

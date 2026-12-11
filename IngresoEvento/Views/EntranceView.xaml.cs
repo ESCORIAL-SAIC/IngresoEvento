@@ -13,10 +13,12 @@ public partial class EntranceView
     private async void OnAppearing(object? sender, EventArgs e)
     {
         if (Settings.EventoId is null) return;
-        var eventos = await Evento.ObtenerEventos();
-        var evento = eventos.Where(evento => evento.Id == Settings.EventoId).FirstOrDefault();
-        var title = evento.Descripcion;
-        Title = title;    
+        try
+        {
+            var eventos = await Evento.ObtenerEventos();
+            Title = eventos?.FirstOrDefault(ev => ev?.Id == Settings.EventoId)?.Descripcion ?? Title;
+        }
+        catch (Exception) { /* el titulo es decorativo: no cerrar la app */ }
     }
     private async void SubmitButton_Clicked(object sender, EventArgs e)
     {
@@ -69,16 +71,19 @@ public partial class EntranceView
         if (asistente?.Codigo != null)
             throw new InvalidOperationException("DNI registrado previamente.");
         var empleado = await Empleado.ObtenerEmpleado(dni);
-        if (empleado?.Codigo == null)
+        if (empleado?.NumeroDocumento is null)
             throw new InvalidOperationException("No se encontró el DNI ingresado en sistema.");
         HourLabel.Text = $"Ultimo registro ({DateTime.Now:HH:mm:ss}): ";
         NameLabel.Text = $"Nombre: {empleado.Nombre}";
-        CodeLabel.Text = $"Legajo: {empleado.Codigo}";
+        CodeLabel.Text = string.IsNullOrEmpty(empleado.Codigo) ? "" : $"Legajo: {empleado.Codigo}";
         DniLabel.Text = $"DNI: {empleado.NumeroDocumento}";
-        asistente!.Codigo = empleado.NumeroDocumento;
-        asistente.Nombre = empleado.Nombre;
-        asistente.EventoId = eventoId;
-        asistente.HoraIngreso = DateTime.Now;
+        asistente = new Asistente
+        {
+            Codigo = empleado.NumeroDocumento,
+            Nombre = empleado.Nombre,
+            EventoId = eventoId,
+            HoraIngreso = DateTime.Now,
+        };
         // TODO: descomentar esta línea antes de mandar a productivo
         await Asistente.InsertarAsistente(asistente);
     }

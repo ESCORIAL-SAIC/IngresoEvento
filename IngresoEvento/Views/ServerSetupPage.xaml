@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="IngresoEvento.Views.ServerSetupPage"
+             Title="Configuración del servidor">
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="30">
+            <Label Text="Configuración del servidor" FontSize="24" FontAttributes="Bold" />
+            <Label Text="Indicá la dirección de la API antes de ingresar." />
+            <Entry x:Name="UrlEntry" Placeholder="http://servidor:50000" Keyboard="Url" />
+            <Button x:Name="GuardarButton" Text="Probar y continuar" Clicked="Guardar_Clicked" />
+            <ActivityIndicator x:Name="Cargando" IsRunning="False" IsVisible="False" />
+            <Label x:Name="ErrorLabel" TextColor="Red" IsVisible="False" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

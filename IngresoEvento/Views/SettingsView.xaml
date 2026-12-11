@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -14,10 +14,12 @@
             <material:PickerField
                 x:Name="EventosPicker"
                 Title="Evento"
-                ItemDisplayBinding="{Binding descripcion}"
+                ItemDisplayBinding="{Binding Descripcion}"
                 ItemsSource="{Binding Eventos}" 
                 SelectedValueChanged="EventosPicker_OnSelectedValueChanged"
                 Icon="{FontImageSource FontFamily=MaterialRegular, Glyph={x:Static m:MaterialRegular.Door_front}}"/>
+            <Label x:Name="ServidorLabel" />
+            <Button Text="Cambiar servidor" Clicked="CambiarServidor_Clicked" />
         </StackLayout>
     </ContentPage.Content>
 </ContentPage>

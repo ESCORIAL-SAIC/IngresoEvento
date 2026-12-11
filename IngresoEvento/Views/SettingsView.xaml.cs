@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using IngresoEvento.Models;
 
 namespace IngresoEvento.Views;
@@ -13,9 +13,23 @@ public partial class SettingsView : ContentPage
     }
     private async void OnAppearing(object? sender, EventArgs e)
     {
-        await DisplayAlertAsync(Settings.SharedClient.BaseAddress?.ToString() ?? "No API URL", "Información de la API", "OK");
-        Eventos = await Evento.ObtenerEventos();
-        EventosPicker.ItemsSource = Eventos;
+        ServidorLabel.Text = $"Servidor: {Settings.Url}";
+        try
+        {
+            Eventos = await Evento.ObtenerEventos();
+            EventosPicker.ItemsSource = Eventos;
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", $"No se pudieron cargar los eventos: {ex.Message}", "OK");
+        }
+    }
+
+    private async void CambiarServidor_Clicked(object? sender, EventArgs e)
+    {
+        if (!await DisplayAlertAsync("Cambiar servidor", "Se vuelve a la pantalla de configuración.", "Continuar", "Cancelar")) return;
+        Settings.Borrar();
+        App.MostrarInicio();
     }
 
     private void EventosPicker_OnSelectedValueChanged(object? sender, object e)
