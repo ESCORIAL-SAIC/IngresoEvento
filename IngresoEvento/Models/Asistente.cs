@@ -14,10 +14,11 @@ namespace IngresoEvento.Models
         {
             try
             {
-                var response =
-                    await Settings.SharedClient.GetFromJsonAsync<Asistente>(
-                        $"api/evento/{eventoId}/asistente/{dni}");
-                return response;
+                using var r = await Settings.SharedClient.GetAsync($"api/evento/{eventoId}/asistente/{dni}");
+                // 404 = todavía no registrado
+                if (r.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+                r.EnsureSuccessStatusCode();
+                return await r.Content.ReadFromJsonAsync<Asistente>();
             }
             catch (Exception ex)
             {
