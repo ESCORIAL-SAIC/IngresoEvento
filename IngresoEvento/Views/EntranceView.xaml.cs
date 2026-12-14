@@ -15,7 +15,7 @@ public partial class EntranceView
         if (Settings.EventoId is null) return;
         try
         {
-            var eventos = await Evento.ObtenerEventos();
+            var eventos = await Settings.Api.ObtenerEventos();
             Title = eventos?.FirstOrDefault(ev => ev?.Id == Settings.EventoId)?.Descripcion ?? Title;
         }
         catch (Exception) { /* el titulo es decorativo: no cerrar la app */ }
@@ -76,7 +76,7 @@ public partial class EntranceView
             await DisplayAlert("Error", "Se debe seleccionar un evento", "OK");
             return;
         }
-        var (status, asistente, error) = await Asistente.Ingresar((int)eventoId, dni);
+        var (status, asistente, error) = await Settings.Api.Ingresar((int)eventoId, dni);
         if (status is 401 or 403) return; // lo maneja el handler global
         if (asistente is null)
             throw new InvalidOperationException(error);

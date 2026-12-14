@@ -21,7 +21,7 @@ public partial class AttendeesView
         }
         try
         {
-            Asistentes = await Asistente.ObtenerAsistentes((int)eventoId, Settings.SharedClient);
+            Asistentes = new(await Settings.Api.ObtenerAsistentes((int)eventoId));
         }
         catch (Exception ex)
         {

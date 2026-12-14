@@ -1,6 +1,6 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
+using IngresoEvento.Models;
 
 namespace IngresoEvento;
 public abstract class Settings
@@ -49,33 +49,16 @@ public abstract class Settings
 
     public static void CerrarSesion() => SharedClient.DefaultRequestHeaders.Authorization = null;
 
+    public static ApiClient Api => new(SharedClient);
+
     // null = OK, si no el mensaje de error.
     public static async Task<string?> Login(string usuario, string clave)
     {
-        try
-        {
-            using var r = await SharedClient.PostAsJsonAsync("api/auth/login", new { usuario, clave });
-            switch (r.StatusCode)
-            {
-                case HttpStatusCode.OK:
-                    var token = (await r.Content.ReadFromJsonAsync<LoginResp>())?.Token;
-                    if (string.IsNullOrEmpty(token)) return "Respuesta de login inválida.";
-                    SharedClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                    return null;
-                case HttpStatusCode.Unauthorized:
-                    return (await r.Content.ReadAsStringAsync()).Trim('"');
-                case HttpStatusCode.TooManyRequests:
-                    return "Demasiados intentos. Esperá un minuto.";
-                case HttpStatusCode.ServiceUnavailable:
-                    return "Autenticación no configurada en el servidor.";
-                default:
-                    return $"El servidor respondió {(int)r.StatusCode}.";
-            }
-        }
-        catch (Exception ex) { return "No se pudo conectar: " + ex.Message; }
+        var (token, error) = await Api.Login(usuario, clave);
+        if (token is not null)
+            SharedClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return error;
     }
-
-    private record LoginResp(string? Token);
 
     // null = OK, si no el mensaje de error.
     public static async Task<string?> Probar(string url)
