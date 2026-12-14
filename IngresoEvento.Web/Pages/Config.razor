@@ -1,0 +1,34 @@
+@page "/config"
+@attribute [Authorize]
+@inject ApiClient Api
+@inject Sesion Sesion
+
+<h1>Evento</h1>
+@if (error is not null) { <p class="error" role="alert">@error</p> }
+else if (eventos is null) { <p>Cargando…</p> }
+else
+{
+    <label>Evento
+        <select @bind="Seleccionado">
+            <option value="0">— elegí un evento —</option>
+            @foreach (var e in eventos) { <option value="@e.Id">@e.Descripcion</option> }
+        </select>
+    </label>
+}
+
+@code {
+    List<Evento>? eventos;
+    string? error;
+
+    int Seleccionado
+    {
+        get => Sesion.EventoId ?? 0;
+        set => Sesion.EventoId = value == 0 ? null : value;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { eventos = await Api.ObtenerEventos(); }
+        catch (Exception ex) { error = $"No se pudieron cargar los eventos: {ex.Message}"; }
+    }
+}
