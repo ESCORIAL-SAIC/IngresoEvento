@@ -1,0 +1,32 @@
+@page "/login"
+@layout LoginLayout
+@inject ApiClient Api
+@inject Sesion Sesion
+@inject NavigationManager Nav
+
+<form class="card" @onsubmit="Entrar">
+    <img src="logo_escorial.png" alt="Escorial" class="logo" />
+    <h1>Iniciar sesión</h1>
+    <label>Usuario <input @bind="usuario" autocomplete="username" required /></label>
+    <label>Clave <input type="password" @bind="clave" autocomplete="current-password" required /></label>
+    <button type="submit" disabled="@ocupado">@(ocupado ? "Entrando…" : "Entrar")</button>
+    @if (error is not null) { <p class="error" role="alert">@error</p> }
+</form>
+
+@code {
+    string usuario = "", clave = "";
+    string? error;
+    bool ocupado;
+
+    async Task Entrar()
+    {
+        if (ocupado) return;
+        ocupado = true; error = null;
+        var (token, err) = await Api.Login(usuario.Trim(), clave);
+        clave = "";
+        ocupado = false;
+        if (token is null) { error = err; return; }
+        await Sesion.Iniciar(token);
+        Nav.NavigateTo("");
+    }
+}

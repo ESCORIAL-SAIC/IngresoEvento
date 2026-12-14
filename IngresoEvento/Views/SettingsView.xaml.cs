@@ -16,7 +16,7 @@ public partial class SettingsView : ContentPage
         ServidorLabel.Text = $"Servidor: {Settings.Url}";
         try
         {
-            Eventos = await Evento.ObtenerEventos();
+            Eventos = new(await Settings.Api.ObtenerEventos());
             EventosPicker.ItemsSource = Eventos;
         }
         catch (Exception ex)

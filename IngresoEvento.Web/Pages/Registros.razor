@@ -1,0 +1,41 @@
+@page "/registros"
+@attribute [Authorize]
+@inject ApiClient Api
+@inject Sesion Sesion
+
+<h1>Registros</h1>
+@if (Sesion.EventoId is null)
+{
+    <p>Elegí un evento en <a href="config">Evento</a>.</p>
+}
+else if (error is not null) { <p class="error" role="alert">@error</p> }
+else if (asistentes is null) { <p>Cargando…</p> }
+else
+{
+    <input @bind="filtro" @bind:event="oninput" placeholder="Búsqueda de persona…" aria-label="Búsqueda" />
+    <p><i>Cantidad de asistentes registrados: @asistentes.Count</i></p>
+    <ul class="lista">
+        @foreach (var a in Filtrados)
+        {
+            <li><span class="id">@a.Id</span><span>@a.Nombre<br />@a.Codigo — @a.HoraIngreso?.ToString("HH:mm:ss")</span></li>
+        }
+    </ul>
+}
+
+@code {
+    List<Asistente>? asistentes;
+    string? error;
+    string filtro = "";
+
+    IEnumerable<Asistente> Filtrados => string.IsNullOrWhiteSpace(filtro) ? asistentes! :
+        asistentes!.Where(a => a.Id.ToString().Contains(filtro) ||
+            (a.Nombre?.Contains(filtro, StringComparison.InvariantCultureIgnoreCase) ?? false) ||
+            (a.Codigo?.Contains(filtro, StringComparison.InvariantCultureIgnoreCase) ?? false));
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Sesion.EventoId is not { } id) return;
+        try { asistentes = await Api.ObtenerAsistentes(id); }
+        catch (Exception ex) { error = $"No se pudieron cargar los asistentes: {ex.Message}"; }
+    }
+}

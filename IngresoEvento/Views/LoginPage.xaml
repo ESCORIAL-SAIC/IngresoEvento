@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="IngresoEvento.Views.LoginPage"
+             Title="Iniciar sesión">
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="30">
+            <Label Text="Iniciar sesión" FontSize="24" FontAttributes="Bold" />
+            <Entry x:Name="UsuarioEntry" Placeholder="Usuario" />
+            <Entry x:Name="ClaveEntry" Placeholder="Clave" IsPassword="True" Completed="Entrar_Clicked" />
+            <Button x:Name="EntrarButton" Text="Entrar" Clicked="Entrar_Clicked" />
+            <ActivityIndicator x:Name="Cargando" IsRunning="False" IsVisible="False" />
+            <Label x:Name="ErrorLabel" TextColor="Red" IsVisible="False" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

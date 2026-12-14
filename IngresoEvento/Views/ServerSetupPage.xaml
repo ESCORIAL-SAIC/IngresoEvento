@@ -8,7 +8,7 @@
         <VerticalStackLayout Spacing="20" Padding="30">
             <Label Text="Configuración del servidor" FontSize="24" FontAttributes="Bold" />
             <Label Text="Indicá la dirección de la API antes de ingresar." />
-            <Entry x:Name="UrlEntry" Placeholder="http://servidor:50000" Keyboard="Url" />
+            <Entry x:Name="UrlEntry" Placeholder="https://eventos.escorial.com.ar" Keyboard="Url" />
             <Button x:Name="GuardarButton" Text="Probar y continuar" Clicked="Guardar_Clicked" />
             <ActivityIndicator x:Name="Cargando" IsRunning="False" IsVisible="False" />
             <Label x:Name="ErrorLabel" TextColor="Red" IsVisible="False" />

@@ -1,5 +1,8 @@
 <Solution>
+  <Project Path="IngresoEvento.Core/IngresoEvento.Core.csproj" />
   <Project Path="IngresoEvento/IngresoEvento.csproj">
     <Deploy />
   </Project>
+  <Project Path="IngresoEvento.Web/IngresoEvento.Web.csproj" />
+  <Project Path="IngresoEvento.Tests/IngresoEvento.Tests.csproj" />
 </Solution>
