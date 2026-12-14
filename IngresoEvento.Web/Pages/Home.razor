@@ -1,0 +1,61 @@
+@page "/"
+@attribute [Authorize]
+@inject ApiClient Api
+@inject Sesion Sesion
+
+<h1>@(titulo ?? "Ingreso")</h1>
+@if (Sesion.EventoId is null)
+{
+    <p>Elegí un evento en <a href="config">Evento</a>.</p>
+}
+else
+{
+    <form class="fila" @onsubmit="Registrar">
+        <input @bind="dni" inputmode="numeric" placeholder="DNI" autofocus aria-label="DNI" />
+        <button type="submit" disabled="@ocupado">@(ocupado ? "…" : "Registrar")</button>
+    </form>
+    @if (error is not null) { <p class="error" role="alert">@error</p> }
+    @if (ultimo is not null)
+    {
+        <div class="card @(repetido ? "repetido" : "ok")" role="status">
+            <p>@(repetido ? "Ya ingresó" : "Ingreso registrado") (@ultimo.HoraIngreso?.ToString("dd/MM/yyyy HH:mm:ss"))</p>
+            <p><b>@ultimo.Nombre</b></p>
+            <p>DNI: @dniUltimo</p>
+        </div>
+    }
+}
+
+@code {
+    string dni = "", dniUltimo = "";
+    string? error, titulo;
+    bool ocupado, repetido;
+    Asistente? ultimo;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Sesion.EventoId is not { } id) return;
+        try { titulo = (await Api.ObtenerEventos()).FirstOrDefault(e => e.Id == id)?.Descripcion; }
+        catch (Exception) { /* el título es decorativo */ }
+    }
+
+    async Task Registrar()
+    {
+        var d = dni.Trim();
+        dni = "";
+        error = null;
+        ultimo = null;
+        if (ocupado) return;
+        if (d.Length == 0) { error = "El DNI es obligatorio."; return; }
+        if (Sesion.EventoId is not { } id) return;
+        ocupado = true;
+        try
+        {
+            var (status, a, err) = await Api.Ingresar(id, d);
+            if (status is 401 or 403) return; // lo maneja el handler global
+            if (a is null) { error = err; return; }
+            ultimo = a; dniUltimo = d; repetido = status == 409;
+        }
+        catch (Exception ex) { error = "No se pudo conectar: " + ex.Message; }
+        finally { ocupado = false; }
+    }
+}
