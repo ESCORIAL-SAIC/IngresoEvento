@@ -56,6 +56,12 @@ caso "ignora tags livianos y anotados sin versionCode" "versionName=0.0.0 versio
 (cd "$tmp" && for t in "1.1.3-rc.1 20110" "1.2.0-rc.1 20112" "1.1.3-rc.2 20111"; do
   set -- $t; git -c user.name=t -c user.email=t@t tag -a "$1" -m "versionCode=$2"; done)
 caso "toma el tag con mayor versionCode"         "versionName=1.2.0-rc.1 versionCode=20112" va 9.9.9 1
+# Con prefijo (web-): solo cuentan los tags con ese prefijo, y sin prefijo se ignoran.
+(cd "$tmp" && git -c user.name=t -c user.email=t@t tag -a web-0.1.0-rc.1 -m "versionCode=5" && git -c user.name=t -c user.email=t@t tag -a web-0.1.0-rc.2 -m "versionCode=6")
+vp() { (cd "$tmp" && TAG_PREFIX="$1" bash "$dir/version-actual.sh"); }
+caso "con prefijo: solo los web-"                "versionName=0.1.0-rc.2 versionCode=6"    vp web-
+caso "sin prefijo: ignora los web-"              "versionName=1.2.0-rc.1 versionCode=20112" va 9.9.9 1
+caso "con prefijo sin tags: valores iniciales"   "versionName=0.0.0 versionCode=0"         vp zz-
 
 echo
 if [ "$fallas" -gt 0 ]; then echo "❌ $fallas caso(s) fallaron"; exit 1; fi
