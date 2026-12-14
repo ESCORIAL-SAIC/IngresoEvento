@@ -1,7 +1,0 @@
-<Project>
-  <!-- Copiar a api.local.props y completar. NO versionar api.local.props. -->
-  <PropertyGroup>
-    <ApiUrl>http://SERVIDOR_API</ApiUrl>
-    <ApiPort>44325</ApiPort>
-  </PropertyGroup>
-</Project>

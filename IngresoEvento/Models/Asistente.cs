@@ -10,22 +10,6 @@ namespace IngresoEvento.Models
         public string? Nombre { get; set; }
         public int? EventoId { get; set; }
         public DateTime? HoraIngreso { get; set; }
-        public static async Task<Asistente?> ObtenerAsistente(int eventoId, string dni)
-        {
-            try
-            {
-                using var r = await Settings.SharedClient.GetAsync($"api/evento/{eventoId}/asistente/{dni}");
-                // 404 = todavía no registrado
-                if (r.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
-                r.EnsureSuccessStatusCode();
-                return await r.Content.ReadFromJsonAsync<Asistente>();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                throw;
-            }
-        }
         public static async Task<ObservableCollection<Asistente?>?> ObtenerAsistentes(int eventoId, HttpClient httpClient)
         {
             using var r = await httpClient.GetAsync($"api/evento/{eventoId}/asistentes");
@@ -34,12 +18,15 @@ namespace IngresoEvento.Models
             r.EnsureSuccessStatusCode();
             return await r.Content.ReadFromJsonAsync<ObservableCollection<Asistente?>>();
         }
-        public static async Task<Asistente?> InsertarAsistente(Asistente? datos)
+        // 201 = registrado, 409 = ya ingresó (Asistente trae el existente), otro = Error con el texto del servidor.
+        public static async Task<(int Status, Asistente? Asistente, string? Error)> Ingresar(int eventoId, string dni)
         {
-
-            var response = await Settings.SharedClient.PostAsJsonAsync("api/asistente", datos);
-            if (!response.IsSuccessStatusCode) throw new Exception("Error serializando datos.");
-            return await response.Content.ReadFromJsonAsync<Asistente>();
+            using var r = await Settings.SharedClient.PostAsJsonAsync("api/asistente/ingresar", new { eventoId, dni });
+            var status = (int)r.StatusCode;
+            if (status is 201 or 409)
+                return (status, await r.Content.ReadFromJsonAsync<Asistente>(), null);
+            if (status is 401 or 403) return (status, null, null);
+            return (status, null, (await r.Content.ReadAsStringAsync()).Trim('"'));
         }
     }
 }

@@ -29,10 +29,14 @@ public partial class EntranceView
         }
         await HandleDni();
     }
+    private bool _busy;
     private async Task HandleDni()
     {
-        var dni = DniTextField.Text;
+        if (_busy) return;
+        var dni = (DniTextField.Text ?? "").Trim();
         DniTextField.Text = string.Empty;
+        _busy = true;
+        SubmitButton.IsEnabled = DniTextField.IsEnabled = false;
         try
         {
             if (dni.Contains('@'))
@@ -56,6 +60,11 @@ public partial class EntranceView
         {
             await DisplayAlert("Error", "Excepción no controlada.\n" + ex.Message, "OK");
         }
+        finally
+        {
+            _busy = false;
+            SubmitButton.IsEnabled = DniTextField.IsEnabled = true;
+        }
     }
     private async Task CargarAsistente(string dni)
     {
@@ -67,25 +76,16 @@ public partial class EntranceView
             await DisplayAlert("Error", "Se debe seleccionar un evento", "OK");
             return;
         }
-        var asistente = await Asistente.ObtenerAsistente((int)eventoId!, dni);
-        if (asistente?.Codigo != null)
-            throw new InvalidOperationException("DNI registrado previamente.");
-        var empleado = await Empleado.ObtenerEmpleado(dni);
-        if (empleado?.NumeroDocumento is null)
-            throw new InvalidOperationException("No se encontró el DNI ingresado en sistema.");
-        HourLabel.Text = $"Ultimo registro ({DateTime.Now:HH:mm:ss}): ";
-        NameLabel.Text = $"Nombre: {empleado.Nombre}";
-        CodeLabel.Text = string.IsNullOrEmpty(empleado.Codigo) ? "" : $"Legajo: {empleado.Codigo}";
-        DniLabel.Text = $"DNI: {empleado.NumeroDocumento}";
-        asistente = new Asistente
-        {
-            Codigo = empleado.NumeroDocumento,
-            Nombre = empleado.Nombre,
-            EventoId = eventoId,
-            // Sin offset: la columna es "timestamp without time zone" y se guarda la hora local tal cual.
-            HoraIngreso = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified),
-        };
-        // TODO: descomentar esta línea antes de mandar a productivo
-        await Asistente.InsertarAsistente(asistente);
+        var (status, asistente, error) = await Asistente.Ingresar((int)eventoId, dni);
+        if (status is 401 or 403) return; // lo maneja el handler global
+        if (asistente is null)
+            throw new InvalidOperationException(error);
+        var hora = asistente.HoraIngreso;
+        HourLabel.Text = $"Ultimo registro ({hora:HH:mm:ss}): ";
+        NameLabel.Text = $"Nombre: {asistente.Nombre}";
+        DniLabel.Text = $"DNI: {dni}";
+        CodeLabel.Text = "";
+        if (status == 409)
+            await DisplayAlert("Aviso", $"Ya ingresó: {asistente.Nombre}\n{hora:dd/MM/yyyy HH:mm:ss}", "OK");
     }
 }

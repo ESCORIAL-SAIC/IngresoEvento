@@ -11,9 +11,9 @@ namespace IngresoEvento
         // Sin servidor configurado no se llega a la app: queda en la pantalla de configuración.
         public static void MostrarInicio()
         {
-            Current!.MainPage = Settings.Configurado
-                ? new AppShell()
-                : new Views.ServerSetupPage();
+            Current!.MainPage = !Settings.Configurado
+                ? new Views.ServerSetupPage()
+                : Settings.Autenticado ? new AppShell() : new Views.LoginPage();
         }
     }
 }
